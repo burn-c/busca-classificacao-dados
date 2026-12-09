@@ -7,7 +7,7 @@
 </h3>
 
 <h5 align="center">
-  Feito com TypeScript | Node.js | pnpm
+  Feito com TypeScript | Python | Node.js | pnpm/uv
 </h5>
 
 <p align="center">
@@ -45,6 +45,7 @@ classificar dados.
 | [`semantic-search/embeddings-google-example`](./semantic-search/embeddings-google-example) | Embeddings de texto e imagem com modelos locais e Google Gemini | TypeScript, Transformers.js, Gemini | ✅ concluído |
 | [`semantic-search/semantic-search-example`](./semantic-search/semantic-search-example) | Busca semântica sobre filmes usando embeddings locais | TypeScript, Transformers.js | ✅ concluído |
 | [`semantic-search/data-loader`](./semantic-search/data-loader) | Carregamento e consulta de filmes no ChromaDB | TypeScript, ChromaDB | 🚧 em andamento |
+| [`semantic-search/vector-database`](./semantic-search/vector-database) | Estudos de ChromaDB com o SDK Python | Python, uv, ChromaDB | 🚧 em início |
 
 > Novos experimentos da trilha serão adicionados aqui conforme o curso avança.
 
@@ -78,17 +79,24 @@ busca-classificacao-dados/
     │   ├── package.json
     │   ├── tsconfig.json
     │   └── README.md
-    └── data-loader/                 # Carga e consulta de filmes no ChromaDB
-        ├── load-data.ts
-        ├── test-db.ts
-        ├── package.json
+    ├── data-loader/                 # Carga e consulta de filmes no ChromaDB
+    │   ├── load-data.ts
+    │   ├── test-db.ts
+    │   ├── package.json
+    │   └── README.md
+    └── vector-database/             # Estudos de ChromaDB com Python
+        ├── pyproject.toml
+        ├── uv.lock
+        ├── src/vector_database/
         └── README.md
 ```
 
 ## 🛠 Tecnologias
 
 - [TypeScript](https://www.typescriptlang.org/)
+- [Python](https://www.python.org/)
 - [Node.js](https://nodejs.org/) (execução de `.ts` via type stripping)
+- [uv](https://docs.astral.sh/uv/) (ambiente e dependências Python)
 - [Hugging Face Transformers.js](https://huggingface.co/docs/transformers.js)
 - [Google Gemini](https://ai.google.dev/)
 - [ChromaDB](https://www.trychroma.com/) (banco de dados vetorial)
