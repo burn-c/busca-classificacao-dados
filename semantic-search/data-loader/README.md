@@ -4,29 +4,28 @@ Projeto de estudo da trilha de **Busca semântica e Classificação de Dados** q
 usa o [ChromaDB](https://www.trychroma.com/) como **banco de dados vetorial**
 para armazenar filmes e servir de base para uma busca semântica.
 
-O objetivo é entender o fluxo de **carregar dados → gerar embeddings →
+O objetivo é entender o fluxo completo de **carregar dados → gerar embeddings →
 persistir em uma coleção** antes de construir a camada de busca.
 
 ## Estado atual
 
-O script `load-data.ts` já demonstra o básico da API do ChromaDB:
+O `load-data.ts` já faz a carga real do dataset:
 
-- conecta ao servidor local do Chroma;
-- cria (ou obtém) a coleção `movies`;
-- insere 3 filmes de exemplo com **embeddings fictícios** de 3 dimensões.
-
-A leitura do dataset real e a geração de embeddings ainda são os próximos passos.
-
-> Os vetores do exemplo não têm significado semântico. Eles existem apenas para
-> mostrar o formato de `ids`, `metadatas` e `embeddings` aceito pelo Chroma.
+- lê o CSV em **stream** com `csv-parser`;
+- normaliza título, sinopse, tags, split e fonte;
+- gera embeddings locais de **384 dimensões** com o `all-MiniLM-L6-v2`;
+- envia os filmes ao ChromaDB em **lotes**;
+- usa `upsert`, então a carga é **idempotente** (rodar de novo não duplica);
+- valida a dimensão da coleção antes de inserir;
+- mostra o progresso e o total de registros ao final.
 
 ## Stack
 
 - **TypeScript** (executado diretamente pelo Node via type stripping)
 - **Node.js 24+**
 - **[chromadb](https://github.com/chroma-core/chroma)** (cliente JavaScript)
-- **[@chroma-core/default-embed](https://www.npmjs.com/package/@chroma-core/default-embed)** (geração de embeddings, próxima etapa)
-- **[csv-parser](https://www.npmjs.com/package/csv-parser)** (leitura do dataset, próxima etapa)
+- **[@huggingface/transformers](https://huggingface.co/docs/transformers.js)** (embeddings locais)
+- **[csv-parser](https://www.npmjs.com/package/csv-parser)** (leitura do CSV em stream)
 - **ChromaDB server** (local, via Docker ou Python)
 - **pnpm**
 
@@ -49,9 +48,6 @@ data-loader/
 ├── load-data.ts
 └── ...
 ```
-
-> O script atual ainda não lê o CSV; ele está preparado para a próxima etapa do
-> estudo.
 
 ## Pré-requisitos
 
@@ -80,65 +76,144 @@ chroma run --path ./chroma_data
 # 1. Instalar as dependências
 pnpm install
 
-# 2. Com o ChromaDB rodando, carregar os dados de exemplo
+# 2. Com o ChromaDB rodando, carregar os dados
 pnpm start
 ```
 
-O script conclui sem imprimir nada quando tudo dá certo. Para conferir os
-registros na coleção:
+Por padrão, o script carrega **500 filmes** na coleção `mpst_movies`, em lotes
+de 100. Na primeira execução, o modelo é baixado para o cache local (algumas
+dezenas de MB).
+
+### Variáveis de ambiente
+
+| Variável | Padrão | Descrição |
+| --- | --- | --- |
+| `MAX_MOVIES` | `500` | Quantidade máxima de filmes. Use `0` para carregar o CSV inteiro. |
+| `BATCH_SIZE` | `100` | Quantidade de filmes por lote enviado ao Chroma. |
+| `COLLECTION_NAME` | `mpst_movies` | Nome da coleção no ChromaDB. |
+| `CHROMA_URL` | `http://localhost:8000` | Endereço do servidor Chroma. |
+
+Exemplos:
 
 ```bash
-node --input-type=module -e 'import { ChromaClient } from "chromadb"; const client = new ChromaClient(); const collection = await client.getOrCreateCollection({ name: "movies" }); console.log("Registros:", await collection.count());'
+# Carga rápida para testar
+MAX_MOVIES=100 BATCH_SIZE=50 pnpm start
+
+# Carregar o dataset inteiro (pode demorar)
+MAX_MOVIES=0 pnpm start
+
+# Usar outra coleção
+COLLECTION_NAME=mpst_test MAX_MOVIES=50 pnpm start
+```
+
+> A coleção padrão é `mpst_movies` para não conflitar com a antiga coleção de
+> exemplo `movies`, que usava vetores fictícios de 3 dimensões.
+
+## Scripts
+
+| Comando | Descrição |
+| --- | --- |
+| `pnpm start` | Lê o CSV, gera embeddings e carrega o ChromaDB |
+| `pnpm typecheck` | Verifica os tipos com `tsc --noEmit` |
+
+## Como conferir a carga
+
+```bash
+node --input-type=module -e 'import { ChromaClient } from "chromadb"; const client = new ChromaClient(); const collection = await client.getCollection({ name: "mpst_movies" }); console.log("Registros:", await collection.count());'
+```
+
+Para testar uma busca por similaridade:
+
+```bash
+node --input-type=module <<'EOF'
+import { ChromaClient } from "chromadb";
+import { pipeline } from "@huggingface/transformers";
+
+const client = new ChromaClient();
+const collection = await client.getCollection({ name: "mpst_movies" });
+
+const embedder = await pipeline("feature-extraction", "Xenova/all-MiniLM-L6-v2", {
+  dtype: "q8",
+});
+const [query] = (
+  await embedder(["a mafia family and a reluctant son"], {
+    pooling: "mean",
+    normalize: true,
+  })
+).tolist();
+
+const result = await collection.query({
+  queryEmbeddings: [query],
+  nResults: 5,
+});
+
+console.log(result.metadatas?.[0]?.map((metadata) => metadata?.title));
+EOF
 ```
 
 ## Como funciona
 
-1. **`new ChromaClient()`** conecta ao servidor Chroma em `localhost:8000`.
-2. **`getOrCreateCollection({ name: "movies" })`** cria a coleção se ela ainda
-   não existir. Uma coleção é parecida com uma tabela: agrupa vetores e
-   metadados relacionados.
-3. **`collection.add(...)`** insere os registros:
-   - `ids`: identificadores únicos de cada filme;
-   - `metadatas`: dados filtráveis (título, ano, gêneros);
-   - `embeddings`: vetores que representam cada filme no espaço vetorial.
+1. **Lê o CSV em stream** com `createReadStream(...).pipe(csv())`. O arquivo
+   inteiro não precisa caber na memória.
+2. **Normaliza cada linha**: ignora registros sem título ou sinopse, usa o
+   `imdb_id` como ID e junta título + sinopse em `documents`.
+3. **Gera embeddings em lote** com o `all-MiniLM-L6-v2`, usando
+   `pooling: "mean"` e normalização L2.
+4. **Envia para o Chroma** com `collection.upsert({ ids, documents, metadatas,
+   embeddings })`.
+5. **Valida a dimensão da coleção** antes da carga: se ela já existir com
+   vetores de outra dimensão, o script avisa e não tenta inserir.
+6. **Repete até o limite** definido em `MAX_MOVIES` ou até o fim do dataset.
 
-Quando os dados reais forem carregados, também faz sentido incluir `documents`
-com a sinopse, permitindo que o Chroma devolva o texto original nas consultas.
+### Metadados gravados
+
+| Campo | Origem |
+| --- | --- |
+| `title` | Coluna `title` |
+| `imdbId` | Coluna `imdb_id` |
+| `tags` | Coluna `tags`, normalizada como string separada por vírgulas |
+| `split` | Coluna `split` |
+| `synopsisSource` | Coluna `synopsis_source` |
 
 ## Estrutura
 
 ```text
 .
-├── load-data.ts         # Conexão com o Chroma e carga dos filmes de exemplo
+├── load-data.ts         # Leitura do CSV, embeddings e carga no Chroma
 ├── mpst_full_data.csv   # Dataset local (não versionado)
 ├── package.json         # Dependências e script de execução
 ├── pnpm-lock.yaml       # Lockfile do pnpm
 ├── pnpm-workspace.yaml  # Builds nativos permitidos (onnxruntime-node, protobufjs, sharp)
+├── tsconfig.json        # TypeScript estrito (ESM + type stripping)
 ├── .gitignore
 └── README.md
 ```
 
 ## Próximos passos
 
-- [ ] Ler o CSV em stream com `csv-parser`.
-- [ ] Gerar embeddings reais com `@chroma-core/default-embed`.
-- [ ] Inserir os registros em lotes para não sobrecarregar o servidor.
-- [ ] Usar `upsert` em vez de `add` para tornar a carga idempotente.
-- [ ] Incluir a sinopse em `documents`.
-- [ ] Construir a busca por similaridade e integrar com a interface web.
+- [x] Ler o CSV em stream com `csv-parser`.
+- [x] Gerar embeddings reais com `@huggingface/transformers`.
+- [x] Inserir os registros em lotes.
+- [x] Usar `upsert` para tornar a carga idempotente.
+- [x] Incluir a sinopse em `documents`.
+- [ ] Construir a camada de busca (query → embedding → `collection.query`).
+- [ ] Integrar a busca com a interface web.
+- [ ] Experimentar filtros por metadados (`split`, `tags`).
+- [ ] Avaliar a qualidade dos resultados com um conjunto de consultas.
 
 ## Notas de estudo
 
 - **Banco vetorial × banco relacional:** em vez de comparar colunas, o Chroma
   compara vetores. A consulta pergunta "quais vetores estão mais próximos?".
-- **Dimensão fixa:** a primeira inserção define a dimensão da coleção. Se trocar
-  o modelo de embeddings, use outra coleção ou recrie a atual.
+- **Dimensão fixa:** a primeira inserção define a dimensão da coleção. O MiniLM
+  gera 384 dimensões; se trocar o modelo, use outra coleção ou recrie a atual.
 - **IDs únicos:** usar `add` com um ID existente gera conflito; `upsert` resolve
   isso atualizando o registro.
-- **Metadados são filtráveis:** ano, gênero ou fonte podem ser usados como
-  filtros antes da comparação vetorial.
-- **Embeddings fictícios:** os vetores `[0.1, 0.2, 0.3]` etc. servem apenas para
-  aprender a API; não representam os filmes.
+- **Metadados são filtráveis:** `split`, `tags` e `synopsisSource` podem ser
+  usados em filtros antes da comparação vetorial.
+- **Limite de tokens:** o MiniLM considera cerca de 256 tokens. Sinopses muito
+  longas são truncadas; para textos maiores, o próximo passo seria dividir em
+  chunks.
 - **Dataset fora do Git:** dados grandes e públicos devem ser baixados, não
   versionados. Segredos e arquivos `.env` seguem a mesma regra.
 
