@@ -1,0 +1,6 @@
+node_modules/
+.env
+chroma_data/
+mpst_full_data.csv
+*.log
+.DS_Store
