@@ -4,6 +4,7 @@
   "description": "Busca semântica sobre filmes com embeddings locais via Transformers.js",
   "scripts": {
     "start": "node semantic_search.ts",
+    "serve": "node server.ts",
     "typecheck": "tsc --noEmit"
   },
   "keywords": [

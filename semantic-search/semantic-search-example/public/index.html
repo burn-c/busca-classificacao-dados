@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta
+      name="description"
+      content="Interface para testar cenários de busca semântica sobre um catálogo de filmes."
+    />
+    <title>Busca semântica · filmes</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <!-- Cabeçalho: contexto do projeto e informações do modelo. -->
+    <header class="hero">
+      <div class="brand">
+        <span class="brand-dot"></span>semantic-search-example
+      </div>
+      <h1>Teste a busca semântica <span>dos filmes</span></h1>
+      <p>
+        Descreva uma cena, um tema ou uma sensação. O modelo encontra filmes pelo
+        significado — não por palavras-chave exatas.
+      </p>
+      <div class="meta" id="meta">Carregando índice…</div>
+    </header>
+
+    <main>
+      <!-- Busca livre: input, quantidade de resultados e sugestões. -->
+      <section class="panel" aria-labelledby="search-title">
+        <h2 class="sr-only" id="search-title">Buscar</h2>
+        <form id="search-form">
+          <label for="query">Consulta em linguagem natural</label>
+          <div class="search-row">
+            <input
+              id="query"
+              name="query"
+              type="search"
+              placeholder="ex.: a thief who enters dreams to steal secrets"
+              autocomplete="off"
+              spellcheck="false"
+              required
+            />
+            <select id="limit" aria-label="Quantidade de resultados">
+              <option value="3">Top 3</option>
+              <option value="5" selected>Top 5</option>
+              <option value="10">Top 10</option>
+              <option value="15">Top 15</option>
+            </select>
+            <button type="submit" id="search-button">Buscar</button>
+          </div>
+        </form>
+        <div class="chips" id="chips" aria-label="Sugestões de consulta"></div>
+      </section>
+
+      <!-- Resultados da última busca, com score e latência. -->
+      <section class="panel" aria-labelledby="results-title">
+        <div class="section-head">
+          <h2 id="results-title">Resultados</h2>
+          <span class="mono muted" id="latency" aria-live="polite"></span>
+        </div>
+        <p class="status" id="status" role="status" aria-live="polite">
+          Faça uma busca ou clique em uma sugestão.
+        </p>
+        <ol class="results" id="results"></ol>
+        <p class="hint">
+          Score = similaridade de cosseno (não é porcentagem). Compare os
+          resultados da mesma consulta.
+        </p>
+      </section>
+
+      <!-- Cenários: funcionam como testes de regressão da busca. -->
+      <section class="panel" aria-labelledby="scenarios-title">
+        <div class="section-head">
+          <h2 id="scenarios-title">Cenários de teste</h2>
+          <div class="actions">
+            <span class="mono muted" id="scenario-summary"></span>
+            <button type="button" class="secondary" id="run-scenarios">
+              Rodar todos
+            </button>
+          </div>
+        </div>
+        <p class="muted small">
+          Cada cenário define o filme esperado em 1º lugar. Clique em uma
+          consulta para testá-la individualmente.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">#</th>
+                <th scope="col">Consulta</th>
+                <th scope="col">Esperado</th>
+                <th scope="col">1º resultado</th>
+                <th scope="col">Score</th>
+                <th scope="col">Status</th>
+              </tr>
+            </thead>
+            <tbody id="scenarios">
+              <tr>
+                <td class="muted" colspan="6">Carregando…</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Catálogo completo, útil para conferir o que está indexado. -->
+      <details class="panel catalog">
+        <summary>
+          Catálogo indexado <span class="muted" id="catalog-count"></span>
+        </summary>
+        <div class="catalog-grid" id="catalog"></div>
+      </details>
+    </main>
+
+    <footer>
+      <span>Semantic search · Transformers.js · índice em memória</span>
+      <span>Pressione <kbd>/</kbd> para focar a busca</span>
+    </footer>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
