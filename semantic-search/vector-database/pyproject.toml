@@ -1,0 +1,19 @@
+[project]
+name = "vector-database"
+version = "0.1.0"
+description = "Estudos de banco de dados vetorial com ChromaDB em Python"
+readme = "README.md"
+authors = [
+    { name = "Carlos Oliveira", email = "carlos.burndev@gmail.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "chromadb>=1.5.9",
+]
+
+[project.scripts]
+vector-database = "vector_database:main"
+
+[build-system]
+requires = ["uv_build>=0.13.12,<0.14.0"]
+build-backend = "uv_build"
