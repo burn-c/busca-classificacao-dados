@@ -1,0 +1,35 @@
+{
+  "name": "embeddings-google-example",
+  "version": "1.0.0",
+  "description": "Exemplo de embeddings de texto e imagem com Hugging Face Transformers.js e Google Gemini",
+  "scripts": {
+    "start": "node embeddings.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": [
+    "embeddings",
+    "semantic-search",
+    "transformers.js",
+    "gemini",
+    "typescript"
+  ],
+  "author": "Carlos Oliveira (BurN)",
+  "license": "ISC",
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.26.0",
+      "onFail": "download"
+    }
+  },
+  "packageManager": "pnpm@12.26.0",
+  "type": "module",
+  "dependencies": {
+    "@google/genai": "^3.7.0",
+    "@huggingface/transformers": "^4.3.2"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.3",
+    "typescript": "^6.0.3"
+  }
+}

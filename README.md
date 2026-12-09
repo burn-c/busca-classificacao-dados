@@ -1,0 +1,85 @@
+<h1 align="center">
+  Busca Semântica e Classificação de Dados
+</h1>
+
+<h3 align="center">
+  Projetos de estudo sobre embeddings, busca semântica e classificação de dados
+</h3>
+
+<h5 align="center">
+  Feito com TypeScript | Node.js | pnpm
+</h5>
+
+<p align="center">
+  <img alt="GitHub language count" src="https://img.shields.io/github/languages/count/burn-c/busca-classificacao-dados?color=10B981">
+  <img alt="License" src="https://img.shields.io/badge/licence-ISC-10B981">
+  <a href="https://www.linkedin.com/in/carlosoliveiradev/">
+    <img alt="Made by Carlos Oliveira" src="https://img.shields.io/badge/made%20by-carlos%20oliveira-10B981">
+  </a>
+</p>
+
+<p align="center">
+  <a href="#-sobre">Sobre</a>&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;
+  <a href="#-projetos">Projetos</a>&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;
+  <a href="#-como-executar">Como executar</a>&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;
+  <a href="#-estrutura-do-repositório">Estrutura</a>&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;
+  <a href="#-tecnologias">Tecnologias</a>
+</p>
+
+---
+
+## 💡 Sobre
+
+Este repositório reúne os **projetos de estudo** da trilha de **Busca Semântica e
+Classificação de Dados** da pós-graduação **Full-Stack com IA**.
+
+Cada projeto fica em sua própria pasta, com `package.json`, dependências e README
+independentes. A ideia é explorar, na prática, como transformar texto e imagens
+em vetores (**embeddings**), medir similaridade, buscar por significado e
+classificar dados.
+
+## 📚 Projetos
+
+| Projeto | Tema | Stack | Status |
+| --- | --- | --- | --- |
+| [`semantic-search/embeddings-google-example`](./semantic-search/embeddings-google-example) | Embeddings de texto e imagem com modelos locais e Google Gemini | TypeScript, Transformers.js, Gemini | ✅ concluído |
+
+> Novos experimentos da trilha serão adicionados aqui conforme o curso avança.
+
+## 🚀 Como executar
+
+Cada projeto é independente: entre na pasta correspondente e siga o README local.
+
+```bash
+# Exemplo: comparação de embeddings locais e do Google
+cd semantic-search/embeddings-google-example
+pnpm install
+pnpm start
+```
+
+> Os comandos, variáveis de ambiente e pré-requisitos variam de um projeto para
+> outro — consulte o README de cada pasta.
+
+## 📁 Estrutura do repositório
+
+```text
+busca-classificacao-dados/
+└── semantic-search/
+    └── embeddings-google-example/   # Embeddings com Transformers.js e Gemini
+        ├── embeddings.ts
+        ├── package.json
+        ├── tsconfig.json
+        └── README.md
+```
+
+## 🛠 Tecnologias
+
+- [TypeScript](https://www.typescriptlang.org/)
+- [Node.js](https://nodejs.org/) (execução de `.ts` via type stripping)
+- [Hugging Face Transformers.js](https://huggingface.co/docs/transformers.js)
+- [Google Gemini](https://ai.google.dev/)
+- [pnpm](https://pnpm.io/)
+
+---
+
+Made with 🔥 by Carlos Oliveira (BurN) - [My linkedin](https://www.linkedin.com/in/carlosoliveiradev/)!
