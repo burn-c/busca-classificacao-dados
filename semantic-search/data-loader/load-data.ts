@@ -1,34 +1,21 @@
 import { createReadStream, existsSync } from "node:fs";
 import { resolve } from "node:path";
 import csv from "csv-parser";
-import { pipeline } from "@huggingface/transformers";
-import type {
-  FeatureExtractionPipeline,
-  Tensor,
-} from "@huggingface/transformers";
-import { ChromaClient } from "chromadb";
-import type {
-  Collection,
-  EmbeddingFunction,
-  Metadata,
-} from "chromadb";
-
-/**
- * Modelo local usado para transformar as sinopses em vetores.
- *
- * O `all-MiniLM-L6-v2` é pequeno, roda em CPU e gera embeddings de 384
- * dimensões. É o mesmo modelo usado nos outros exemplos da trilha.
- */
-const MODEL = "Xenova/all-MiniLM-L6-v2";
-
-/** Dimensão fixa dos vetores gerados pelo modelo acima. */
-const EMBEDDING_DIMENSION = 384;
+import type { Collection, Metadata } from "chromadb";
+import {
+  createChromaClient,
+  readCollectionName,
+  readIntEnv,
+} from "./src/config.ts";
+import {
+  EMBEDDING_DIMENSION,
+  MODEL,
+  embedTexts,
+  embeddingFunction,
+} from "./src/embedder.ts";
 
 /** Caminho do dataset, resolvido a partir desta pasta. */
 const CSV_PATH = resolve(import.meta.dirname, "mpst_full_data.csv");
-
-/** Nome padrão da coleção no ChromaDB. */
-const DEFAULT_COLLECTION = "mpst_movies";
 
 /** Quantidade de filmes enviados por lote para o Chroma. */
 const DEFAULT_BATCH_SIZE = 100;
@@ -56,151 +43,6 @@ interface MovieRecord {
   id: string;
   document: string;
   metadata: Metadata;
-}
-
-/**
- * Promise do pipeline do Transformers.js.
- *
- * Guardar a Promise evita carregar o modelo mais de uma vez. O download só
- * acontece na primeira execução; depois o modelo fica no cache local.
- */
-let embedderPromise: Promise<FeatureExtractionPipeline> | undefined;
-
-/**
- * Retorna o pipeline de extração de features, criando-o na primeira chamada.
- *
- * `dtype: "q8"` usa a versão quantizada em 8 bits: menor e mais rápida, com
- * perda pequena de qualidade.
- *
- * @returns Pipeline pronto para gerar embeddings.
- */
-function getEmbedder(): Promise<FeatureExtractionPipeline> {
-  embedderPromise ??= pipeline("feature-extraction", MODEL, { dtype: "q8" });
-  return embedderPromise;
-}
-
-/**
- * Verifica se um valor é uma lista de números.
- *
- * `Tensor.tolist()` é tipado como `any[]` porque um tensor pode ter qualquer
- * quantidade de dimensões. Validamos o formato antes de confiar no valor.
- *
- * @param value Valor a ser validado.
- * @returns `true` se todos os itens forem números.
- */
-function isNumberArray(value: unknown): value is number[] {
-  return (
-    Array.isArray(value) && value.every((item) => typeof item === "number")
-  );
-}
-
-/**
- * Converte a saída do pipeline em uma lista de vetores.
- *
- * Para um lote de textos, o tensor tem formato `[quantidade, dimensões]`.
- * Cada linha vira um embedding.
- *
- * @param tensor Tensor retornado pelo pipeline.
- * @returns Um vetor por texto enviado.
- * @throws Se o tensor estiver vazio ou em formato inesperado.
- */
-function toEmbeddings(tensor: Tensor): number[][] {
-  const rows: unknown = tensor.tolist();
-
-  if (!Array.isArray(rows) || rows.length === 0) {
-    throw new Error("O pipeline retornou um tensor vazio.");
-  }
-
-  return rows.map((row, index) => {
-    if (!isNumberArray(row)) {
-      throw new Error(`Formato inesperado no embedding de índice ${index}.`);
-    }
-
-    return row;
-  });
-}
-
-/**
- * Gera embeddings para vários textos.
- *
- * - `pooling: "mean"` combina os tokens em um vetor único.
- * - `normalize: true` aplica norma L2 = 1, o que combina com similaridade de
- *   cosseno.
- * - Enviar um lote inteiro é bem mais rápido do que chamar um por um.
- *
- * @param texts Textos que serão convertidos em vetores.
- * @returns Embeddings na mesma ordem dos textos.
- */
-async function embedTexts(texts: string[]): Promise<number[][]> {
-  if (texts.length === 0) return [];
-
-  const embedder = await getEmbedder();
-  const output = await embedder(texts, { pooling: "mean", normalize: true });
-
-  return toEmbeddings(output);
-}
-
-/**
- * Função de embedding compatível com o ChromaDB.
- *
- * O loader gera os vetores manualmente para controlar os lotes, mas informar
- * essa função à coleção permite que consultas com `queryTexts` funcionem no
- * futuro (desde que a mesma função seja passada ao obter a coleção).
- */
-const embeddingFunction: EmbeddingFunction = {
-  name: "local-minilm-l6-v2",
-  generate: embedTexts,
-  defaultSpace: () => "cosine",
-};
-
-/**
- * Lê uma variável de ambiente numérica.
- *
- * @param name Nome da variável (ex.: `BATCH_SIZE`).
- * @param fallback Valor usado quando a variável não existe ou é inválida.
- * @param min Valor mínimo aceito.
- * @returns Número inteiro válido.
- */
-function readIntEnv(name: string, fallback: number, min: number): number {
-  const raw = process.env[name];
-
-  if (raw === undefined || raw.trim() === "") return fallback;
-
-  const value = Number.parseInt(raw, 10);
-
-  if (Number.isNaN(value) || value < min) {
-    console.warn(
-      `Valor inválido para ${name}="${raw}"; usando ${fallback}.`,
-    );
-    return fallback;
-  }
-
-  return value;
-}
-
-/**
- * Cria o cliente do ChromaDB a partir de `CHROMA_URL`.
- *
- * O padrão é `http://localhost:8000`, que é o endereço usado pelo servidor
- * local do Chroma. A URL permite trocar host, porta ou HTTPS sem alterar o
- * código.
- *
- * @returns Cliente configurado.
- */
-function createChromaClient(): ChromaClient {
-  const rawUrl = process.env.CHROMA_URL ?? "http://localhost:8000";
-  const url = new URL(rawUrl);
-  const port = url.port
-    ? Number.parseInt(url.port, 10)
-    : url.protocol === "https:"
-      ? 443
-      : 8000;
-
-  return new ChromaClient({
-    host: url.hostname,
-    port,
-    ssl: url.protocol === "https:",
-  });
 }
 
 /**
@@ -340,8 +182,7 @@ async function main(): Promise<void> {
     );
   }
 
-  const collectionName =
-    (process.env.COLLECTION_NAME ?? "").trim() || DEFAULT_COLLECTION;
+  const collectionName = readCollectionName();
   const batchSize = readIntEnv("BATCH_SIZE", DEFAULT_BATCH_SIZE, 1);
   const maxMovies = readIntEnv("MAX_MOVIES", DEFAULT_MAX_MOVIES, 0);
 
