@@ -44,7 +44,7 @@ classificar dados.
 | --- | --- | --- | --- |
 | [`semantic-search/embeddings-google-example`](./semantic-search/embeddings-google-example) | Embeddings de texto e imagem com modelos locais e Google Gemini | TypeScript, Transformers.js, Gemini | ✅ concluído |
 | [`semantic-search/semantic-search-example`](./semantic-search/semantic-search-example) | Busca semântica sobre filmes usando embeddings locais | TypeScript, Transformers.js | ✅ concluído |
-| [`semantic-search/data-loader`](./semantic-search/data-loader) | Carregamento de filmes no ChromaDB para busca vetorial | TypeScript, ChromaDB | 🚧 em andamento |
+| [`semantic-search/data-loader`](./semantic-search/data-loader) | Carregamento e consulta de filmes no ChromaDB | TypeScript, ChromaDB | 🚧 em andamento |
 
 > Novos experimentos da trilha serão adicionados aqui conforme o curso avança.
 
@@ -78,8 +78,9 @@ busca-classificacao-dados/
     │   ├── package.json
     │   ├── tsconfig.json
     │   └── README.md
-    └── data-loader/                 # Carga de filmes no ChromaDB
+    └── data-loader/                 # Carga e consulta de filmes no ChromaDB
         ├── load-data.ts
+        ├── test-db.ts
         ├── package.json
         └── README.md
 ```
