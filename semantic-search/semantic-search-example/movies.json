@@ -1,0 +1,107 @@
+[
+  {
+    "id": 1,
+    "title": "The Matrix",
+    "year": 1999,
+    "genres": ["Sci-Fi", "Action"],
+    "description": "A computer hacker discovers that reality is a simulation controlled by machines and joins a rebellion to free humanity."
+  },
+  {
+    "id": 2,
+    "title": "Inception",
+    "year": 2010,
+    "genres": ["Sci-Fi", "Thriller"],
+    "description": "A skilled thief enters people's dreams to steal secrets and is offered a chance to erase his past by planting an idea in a target's mind."
+  },
+  {
+    "id": 3,
+    "title": "Interstellar",
+    "year": 2014,
+    "genres": ["Sci-Fi", "Drama"],
+    "description": "A former pilot travels through a wormhole in search of a new home for humanity while his daughter grows up on a dying Earth."
+  },
+  {
+    "id": 4,
+    "title": "The Godfather",
+    "year": 1972,
+    "genres": ["Crime", "Drama"],
+    "description": "The aging patriarch of an organized crime family transfers control to his reluctant youngest son, who is drawn into a world of power and violence."
+  },
+  {
+    "id": 5,
+    "title": "Pulp Fiction",
+    "year": 1994,
+    "genres": ["Crime", "Drama"],
+    "description": "The lives of two hitmen, a boxer, a gangster's wife and a pair of diner robbers intertwine in a series of darkly comic stories."
+  },
+  {
+    "id": 6,
+    "title": "The Grand Budapest Hotel",
+    "year": 2014,
+    "genres": ["Comedy", "Adventure"],
+    "description": "A legendary concierge and his lobby boy become entangled in the theft of a priceless painting and a battle over a family fortune."
+  },
+  {
+    "id": 7,
+    "title": "Spirited Away",
+    "year": 2001,
+    "genres": ["Animation", "Fantasy"],
+    "description": "A young girl wanders into a world of spirits and must work in a bathhouse to save her parents and find her way home."
+  },
+  {
+    "id": 8,
+    "title": "Parasite",
+    "year": 2019,
+    "genres": ["Thriller", "Drama"],
+    "description": "A poor family schemes to become employed by a wealthy household, but their plan unravels with unexpected consequences."
+  },
+  {
+    "id": 9,
+    "title": "Mad Max: Fury Road",
+    "year": 2015,
+    "genres": ["Action", "Adventure"],
+    "description": "In a post-apocalyptic wasteland, a drifter and a rebel warrior flee a tyrant across the desert in a high-speed chase."
+  },
+  {
+    "id": 10,
+    "title": "La La Land",
+    "year": 2016,
+    "genres": ["Romance", "Musical"],
+    "description": "A jazz pianist and an aspiring actress fall in love while pursuing their dreams in Los Angeles."
+  },
+  {
+    "id": 11,
+    "title": "The Silence of the Lambs",
+    "year": 1991,
+    "genres": ["Thriller", "Horror"],
+    "description": "A young FBI trainee seeks the help of a brilliant imprisoned cannibal to catch another serial killer."
+  },
+  {
+    "id": 12,
+    "title": "Toy Story",
+    "year": 1995,
+    "genres": ["Animation", "Comedy"],
+    "description": "A cowboy doll feels threatened when a new space ranger toy becomes the favorite of his young owner."
+  },
+  {
+    "id": 13,
+    "title": "The Shawshank Redemption",
+    "year": 1994,
+    "genres": ["Drama"],
+    "description": "A banker sentenced to life in prison forms a friendship and holds on to hope across decades behind bars."
+  },
+  {
+    "id": 14,
+    "title": "Her",
+    "year": 2013,
+    "genres": ["Romance", "Sci-Fi"],
+    "description": "A lonely writer falls in love with an artificial intelligence operating system that helps him rediscover human connection."
+  },
+  {
+    "id": 15,
+    "title": "Coco",
+    "year": 2017,
+    "genres": ["Animation", "Family"],
+    "description": "A boy who dreams of becoming a musician travels to the Land of the Dead to uncover the truth about his family."
+  }
+]

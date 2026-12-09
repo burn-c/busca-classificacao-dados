@@ -1,0 +1,33 @@
+{
+  "name": "semantic-search-example",
+  "version": "1.0.0",
+  "description": "Busca semântica sobre filmes com embeddings locais via Transformers.js",
+  "scripts": {
+    "start": "node semantic_search.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": [
+    "semantic-search",
+    "embeddings",
+    "transformers.js",
+    "typescript"
+  ],
+  "author": "Carlos Oliveira (BurN)",
+  "license": "ISC",
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.26.0",
+      "onFail": "download"
+    }
+  },
+  "packageManager": "pnpm@12.26.0",
+  "type": "module",
+  "dependencies": {
+    "@huggingface/transformers": "^4.3.2"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.3",
+    "typescript": "^6.0.3"
+  }
+}
