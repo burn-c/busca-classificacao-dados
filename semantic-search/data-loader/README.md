@@ -17,7 +17,8 @@ O `load-data.ts` já faz a carga real do dataset:
 - envia os filmes ao ChromaDB em **lotes**;
 - usa `upsert`, então a carga é **idempotente** (rodar de novo não duplica);
 - valida a dimensão da coleção antes de inserir;
-- mostra o progresso e o total de registros ao final.
+- mostra o progresso e o total de registros ao final;
+- permite consultar a coleção pelo terminal com `pnpm query`.
 
 ## Stack
 
@@ -92,6 +93,7 @@ dezenas de MB).
 | `BATCH_SIZE` | `100` | Quantidade de filmes por lote enviado ao Chroma. |
 | `COLLECTION_NAME` | `mpst_movies` | Nome da coleção no ChromaDB. |
 | `CHROMA_URL` | `http://localhost:8000` | Endereço do servidor Chroma. |
+| `TOP_K` | `5` | Quantidade de resultados exibidos por `pnpm query`. |
 
 Exemplos:
 
@@ -114,6 +116,7 @@ COLLECTION_NAME=mpst_test MAX_MOVIES=50 pnpm start
 | Comando | Descrição |
 | --- | --- |
 | `pnpm start` | Lê o CSV, gera embeddings e carrega o ChromaDB |
+| `pnpm query` | Consulta a coleção por similaridade |
 | `pnpm typecheck` | Verifica os tipos com `tsc --noEmit` |
 
 ## Como conferir a carga
@@ -122,33 +125,40 @@ COLLECTION_NAME=mpst_test MAX_MOVIES=50 pnpm start
 node --input-type=module -e 'import { ChromaClient } from "chromadb"; const client = new ChromaClient(); const collection = await client.getCollection({ name: "mpst_movies" }); console.log("Registros:", await collection.count());'
 ```
 
-Para testar uma busca por similaridade:
+## Consultar o banco
+
+O script `test-db.ts` faz uma busca por similaridade usando o mesmo modelo do
+loader:
 
 ```bash
-node --input-type=module <<'EOF'
-import { ChromaClient } from "chromadb";
-import { pipeline } from "@huggingface/transformers";
+# Consulta padrão: "A movie about animals"
+pnpm query
 
-const client = new ChromaClient();
-const collection = await client.getCollection({ name: "mpst_movies" });
+# Consulta personalizada
+pnpm query -- "a mafia family and a reluctant son"
 
-const embedder = await pipeline("feature-extraction", "Xenova/all-MiniLM-L6-v2", {
-  dtype: "q8",
-});
-const [query] = (
-  await embedder(["a mafia family and a reluctant son"], {
-    pooling: "mean",
-    normalize: true,
-  })
-).tolist();
+# Mais resultados
+TOP_K=10 pnpm query -- "a movie about animals"
+```
 
-const result = await collection.query({
-  queryEmbeddings: [query],
-  nResults: 5,
-});
+Ele imprime título, distância, tags, split e um trecho da sinopse. A consulta
+usa `collection.query({ queryTexts })`, então a mesma `embeddingFunction` do
+loader é passada ao obter a coleção.
 
-console.log(result.metadatas?.[0]?.map((metadata) => metadata?.title));
-EOF
+> Distância menor significa resultado mais próximo. O valor absoluto depende da
+> métrica configurada no Chroma; compare resultados da mesma consulta.
+
+Exemplo de saída:
+
+```text
+Modelo: Xenova/all-MiniLM-L6-v2
+Coleção: mpst_movies (500 registros)
+Consulta: "a mafia family and a reluctant son"
+
+01. Little Caesar — distância 1.2865
+    Tags: violence
+    Split: train
+    Sinopse: Small-time Italian-American criminals Caesar Enrico "Rico" Bandello…
 ```
 
 ## Como funciona
@@ -180,8 +190,12 @@ EOF
 ```text
 .
 ├── load-data.ts         # Leitura do CSV, embeddings e carga no Chroma
+├── test-db.ts           # Consulta por similaridade no terminal
+├── src/
+│   ├── config.ts        # Cliente Chroma e variáveis de ambiente
+│   └── embedder.ts      # Pipeline de embeddings compartilhado
 ├── mpst_full_data.csv   # Dataset local (não versionado)
-├── package.json         # Dependências e script de execução
+├── package.json         # Dependências e scripts
 ├── pnpm-lock.yaml       # Lockfile do pnpm
 ├── pnpm-workspace.yaml  # Builds nativos permitidos (onnxruntime-node, protobufjs, sharp)
 ├── tsconfig.json        # TypeScript estrito (ESM + type stripping)
@@ -196,7 +210,7 @@ EOF
 - [x] Inserir os registros em lotes.
 - [x] Usar `upsert` para tornar a carga idempotente.
 - [x] Incluir a sinopse em `documents`.
-- [ ] Construir a camada de busca (query → embedding → `collection.query`).
+- [x] Consultar a coleção por similaridade pelo terminal (`pnpm query`).
 - [ ] Integrar a busca com a interface web.
 - [ ] Experimentar filtros por metadados (`split`, `tags`).
 - [ ] Avaliar a qualidade dos resultados com um conjunto de consultas.
@@ -211,6 +225,11 @@ EOF
   isso atualizando o registro.
 - **Metadados são filtráveis:** `split`, `tags` e `synopsisSource` podem ser
   usados em filtros antes da comparação vetorial.
+- **Mesma função de embedding:** o loader e a consulta precisam usar o mesmo
+  modelo. Se trocar o modelo, recrie a coleção para manter as dimensões e o
+  espaço vetorial consistentes.
+- **Distância × similaridade:** o Chroma devolve uma distância (menor = mais
+  parecido). Não confunda com a similaridade de cosseno, em que maior = melhor.
 - **Limite de tokens:** o MiniLM considera cerca de 256 tokens. Sinopses muito
   longas são truncadas; para textos maiores, o próximo passo seria dividir em
   chunks.
