@@ -43,6 +43,7 @@ classificar dados.
 | Projeto | Tema | Stack | Status |
 | --- | --- | --- | --- |
 | [`semantic-search/embeddings-google-example`](./semantic-search/embeddings-google-example) | Embeddings de texto e imagem com modelos locais e Google Gemini | TypeScript, Transformers.js, Gemini | ✅ concluído |
+| [`semantic-search/semantic-search-example`](./semantic-search/semantic-search-example) | Busca semântica sobre filmes usando embeddings locais | TypeScript, Transformers.js | ✅ concluído |
 
 > Novos experimentos da trilha serão adicionados aqui conforme o curso avança.
 
@@ -65,8 +66,14 @@ pnpm start
 ```text
 busca-classificacao-dados/
 └── semantic-search/
-    └── embeddings-google-example/   # Embeddings com Transformers.js e Gemini
-        ├── embeddings.ts
+    ├── embeddings-google-example/   # Embeddings com Transformers.js e Gemini
+    │   ├── embeddings.ts
+    │   ├── package.json
+    │   ├── tsconfig.json
+    │   └── README.md
+    └── semantic-search-example/     # Busca semântica sobre filmes
+        ├── semantic_search.ts
+        ├── movies.json
         ├── package.json
         ├── tsconfig.json
         └── README.md
