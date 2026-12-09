@@ -44,6 +44,7 @@ classificar dados.
 | --- | --- | --- | --- |
 | [`semantic-search/embeddings-google-example`](./semantic-search/embeddings-google-example) | Embeddings de texto e imagem com modelos locais e Google Gemini | TypeScript, Transformers.js, Gemini | ✅ concluído |
 | [`semantic-search/semantic-search-example`](./semantic-search/semantic-search-example) | Busca semântica sobre filmes usando embeddings locais | TypeScript, Transformers.js | ✅ concluído |
+| [`semantic-search/data-loader`](./semantic-search/data-loader) | Carregamento de filmes no ChromaDB para busca vetorial | TypeScript, ChromaDB | 🚧 em andamento |
 
 > Novos experimentos da trilha serão adicionados aqui conforme o curso avança.
 
@@ -71,11 +72,15 @@ busca-classificacao-dados/
     │   ├── package.json
     │   ├── tsconfig.json
     │   └── README.md
-    └── semantic-search-example/     # Busca semântica sobre filmes
-        ├── semantic_search.ts
-        ├── movies.json
+    ├── semantic-search-example/     # Busca semântica sobre filmes
+    │   ├── semantic_search.ts
+    │   ├── movies.json
+    │   ├── package.json
+    │   ├── tsconfig.json
+    │   └── README.md
+    └── data-loader/                 # Carga de filmes no ChromaDB
+        ├── load-data.ts
         ├── package.json
-        ├── tsconfig.json
         └── README.md
 ```
 
@@ -85,6 +90,7 @@ busca-classificacao-dados/
 - [Node.js](https://nodejs.org/) (execução de `.ts` via type stripping)
 - [Hugging Face Transformers.js](https://huggingface.co/docs/transformers.js)
 - [Google Gemini](https://ai.google.dev/)
+- [ChromaDB](https://www.trychroma.com/) (banco de dados vetorial)
 - [pnpm](https://pnpm.io/)
 
 ---
