@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "start": "node load-data.ts",
+    "query": "node test-db.ts",
     "typecheck": "tsc --noEmit"
   },
   "keywords": [
